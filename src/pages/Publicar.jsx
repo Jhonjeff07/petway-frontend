@@ -1,197 +1,104 @@
-// src/pages/Publicar.jsx
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { crearMascota } from "../services/api";
-import "../App.css";
-import MapSelector from "../components/MapSelector";
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { api } from '../lib/api';
+import { useApp } from '../lib/contexto';
+import { achicar, foto, iconoTipo, ubicarme } from '../lib/util';
+import { CIUDADES } from '../config';
+import { Cabecera, Campo, Cargando, Error, Opciones, Vacio } from '../ui/Piezas';
+import { Hoja } from '../ui/Hoja';
+import { Icono } from '../ui/Icono';
 
-function Publicar() {
-  const navigate = useNavigate();
+const Mapa = lazy(() => import('../ui/Mapa'));
+const TITULOS = ['¿Qué pasó?', '¿Cómo es?', '¿Dónde fue?', '¿Cómo te escriben?'];
+const NUEVO = { estado: 'perdido', nombre: '', tipo: 'Perro', otro: '', raza: '', edad: '', descripcion: '', ciudad: '', telefono: '', destacada: false, punto: null };
+const TIPOS = ['Perro', 'Gato'];
 
-  // Verificar si el usuario es premium
-  const usuarioGuardado = localStorage.getItem("usuario");
-  const esPremium = usuarioGuardado ? JSON.parse(usuarioGuardado).premium === true : false;
+const desde = (m) => ({
+  estado: m.estado, nombre: m.nombre, tipo: iconoTipo(m.tipo) === 'perro' ? 'Perro' : iconoTipo(m.tipo) === 'gato' ? 'Gato' : 'Otro', otro: iconoTipo(m.tipo) === 'otra' ? m.tipo : '', raza: m.raza || '', edad: m.edad || '',
+  descripcion: m.descripcion || '', ciudad: m.ciudad, telefono: m.telefono || '', destacada: m.destacada, punto: m.ubicacion ? [m.ubicacion.coordinates[1], m.ubicacion.coordinates[0]] : null,
+});
 
-  const [formData, setFormData] = useState({
-    nombre: "",
-    tipo: "",
-    raza: "",
-    edad: "",
-    descripcion: "",
-    ciudad: "",
-    telefono: "",
-    foto: null,
-  });
+export default function Publicar() {
+  const { id } = useParams(), navegar = useNavigate();
+  const { usuario, avisar } = useApp();
+  const [f, setF] = useState(NUEVO);
+  const [archivo, setArchivo] = useState(null);
+  const [fotoVieja, setFotoVieja] = useState(null);
+  const [listo, setListo] = useState(!id);
+  const [ajeno, setAjeno] = useState('');
+  const [paso, setPaso] = useState(0);
+  const [error, setError] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const [borrar, setBorrar] = useState(false);
+  const pon = (k) => (e) => setF((x) => ({ ...x, [k]: e?.target ? (e.target.type === 'checkbox' ? e.target.checked : e.target.value) : e }));
 
-  const [coords, setCoords] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [destacada, setDestacada] = useState(false);
+  useEffect(() => {
+    if (!id) return;
+    api.aviso(id).then((m) => { if (m.usuario?._id !== usuario._id) setAjeno('Solo quien publicó puede editarlo'); setF(desde(m)); setFotoVieja(foto(m.fotoUrl)); setListo(true); }).catch((e) => { setAjeno(e.message); setListo(true); });
+  }, [id, usuario._id]);
 
-  const handleChange = (e) => {
-    const { name, value, files } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: files ? files[0] : value,
-    }));
+  const vista = useMemo(() => (archivo ? URL.createObjectURL(archivo) : fotoVieja), [archivo, fotoVieja]);
+  useEffect(() => () => { if (vista?.startsWith('blob:')) URL.revokeObjectURL(vista); }, [vista]);
+  const tipo = f.tipo === 'Otro' ? f.otro.trim() : f.tipo;
+  const marca = useMemo(() => (f.punto ? [{ _id: 'nuevo', nombre: 'Lugar marcado', tipo, estado: f.estado, ubicacion: { coordinates: [f.punto[1], f.punto[0]] } }] : []), [f.punto, f.estado, tipo]);
+
+  const elegirFoto = async (e) => { const a = e.target.files[0]; e.target.value = ''; if (!a) return; try { setArchivo(await achicar(a)); setError(''); } catch (x) { setError(x.message); } };
+  const falta = () => {
+    if (paso === 1 && !tipo) return 'Escribe qué animal es';
+    if (paso === 1 && !f.nombre.trim() && f.estado !== 'avistado') return 'Escribe su nombre';
+    if (paso === 2 && !f.punto) return 'Toca el mapa para marcar el lugar';
+    if (paso === 2 && !f.ciudad.trim()) return 'Escribe la ciudad';
+    if (paso === 3 && f.telefono.trim() && !/^[+]?[\d\s\-()]{7,20}$/.test(f.telefono.trim())) return 'Revisa el teléfono: solo números';
+    return '';
   };
-
-  const handleSubmit = async (e) => {
+  const irA = (n) => { setError(''); setPaso(n); window.scrollTo(0, 0); };
+  const seguir = async (e) => {
     e.preventDefault();
-
-    if (!coords || typeof coords.lat !== "number" || typeof coords.lng !== "number" || !isFinite(coords.lat) || !isFinite(coords.lng)) {
-      alert("❌ Debes seleccionar la ubicación de la mascota en el mapa (latitud y longitud).");
-      return;
-    }
-
-    try {
-      setSubmitting(true);
-
-      const datos = new FormData();
-      datos.append('nombre', formData.nombre);
-      datos.append('tipo', formData.tipo);
-      datos.append('raza', formData.raza);
-      datos.append('edad', formData.edad);
-      datos.append('descripcion', formData.descripcion);
-      datos.append('ciudad', formData.ciudad);
-      datos.append('telefono', formData.telefono || '');
-      datos.append('lat', String(coords.lat));
-      datos.append('lng', String(coords.lng));
-      datos.append('destacada', esPremium && destacada ? 'true' : 'false');
-
-      if (formData.foto) {
-        datos.append('foto', formData.foto);
-      }
-
-      const token = localStorage.getItem("token");
-      if (!token) {
-        alert("❌ Debes iniciar sesión para publicar");
-        navigate("/login");
-        return;
-      }
-
-      await crearMascota(datos);
-      alert("✅ Mascota publicada exitosamente");
-      navigate("/");
-    } catch (error) {
-      const message =
-        typeof error === "string"
-          ? error
-          : error?.response?.data?.msg || error?.message || "Ocurrió un error al publicar la mascota";
-      console.error("❌ Error al publicar:", error);
-      alert(`❌ ${message}`);
-    } finally {
-      setSubmitting(false);
-    }
+    const x = falta(); if (x) return setError(x);
+    if (paso < 3) return irA(paso + 1);
+    const d = new FormData();
+    Object.entries({ nombre: f.nombre.trim() || `${tipo} sin nombre`, tipo, raza: f.raza, edad: f.edad, descripcion: f.descripcion, ciudad: f.ciudad, telefono: f.telefono, estado: f.estado, destacada: String(Boolean(f.destacada)), lat: f.punto[0], lng: f.punto[1] }).forEach(([k, v]) => d.append(k, v));
+    if (archivo) d.append('foto', archivo);
+    setOcupado(true); setError('');
+    try { const m = id ? await api.editar(id, d) : await api.publicar(d); avisar(id ? 'Cambios guardados' : 'Aviso publicado'); navegar(`/mascota/${m._id}`, { replace: true }); } catch (y) { setError(y.message); } finally { setOcupado(false); }
   };
+  const eliminar = async () => { setOcupado(true); try { await api.borrar(id); avisar('Aviso borrado'); navegar('/mis-mascotas', { replace: true }); } catch (e) { setBorrar(false); setError(e.message); setOcupado(false); } };
+  const aqui = async () => { try { pon('punto')(await ubicarme()); setError(''); } catch (e) { setError(e.message); } };
+
+  if (!listo) return <><Cabecera titulo="Editar aviso" /><Cargando /></>;
+  if (ajeno) return <><Cabecera titulo="Editar aviso" /><Vacio icono="candado" titulo="No puedes editar este aviso" texto={ajeno} /></>;
 
   return (
-    <div className="form-page-container">
-      <h1 className="form-page-title">📢 Publicar Mascota</h1>
-      <p>Completa el formulario para registrar una mascota perdida o encontrada.</p>
-
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          name="nombre"
-          placeholder="Nombre"
-          value={formData.nombre}
-          onChange={handleChange}
-          required
-        />
-        <input
-          type="text"
-          name="tipo"
-          placeholder="Tipo (perro, gato, etc.)"
-          value={formData.tipo}
-          onChange={handleChange}
-          required
-        />
-        <input
-          type="text"
-          name="raza"
-          placeholder="Raza"
-          value={formData.raza}
-          onChange={handleChange}
-        />
-        <input
-          type="number"
-          name="edad"
-          placeholder="Edad"
-          value={formData.edad}
-          onChange={handleChange}
-        />
-        <textarea
-          name="descripcion"
-          placeholder="Descripción"
-          value={formData.descripcion}
-          onChange={handleChange}
-        />
-        <input
-          type="text"
-          name="ciudad"
-          placeholder="Ciudad"
-          value={formData.ciudad}
-          onChange={handleChange}
-          required
-        />
-        <input
-          type="tel"
-          name="telefono"
-          placeholder="Número de contacto (opcional)"
-          value={formData.telefono}
-          onChange={handleChange}
-        />
-        <input
-          type="file"
-          name="foto"
-          accept="image/*"
-          onChange={handleChange}
-        />
-
-        {/* ✅ OPCIÓN DESTACADA — solo para premium */}
-        {esPremium && (
-          <div style={{
-            background: "#fff8e1",
-            border: "1px solid #ffd54f",
-            borderRadius: 8,
-            padding: 12,
-            marginTop: 12,
-            display: "flex",
-            alignItems: "center",
-            gap: 10
-          }}>
-            <input
-              type="checkbox"
-              id="destacada"
-              checked={destacada}
-              onChange={(e) => setDestacada(e.target.checked)}
-              style={{ width: 18, height: 18, cursor: "pointer" }}
-            />
-            <label htmlFor="destacada" style={{ cursor: "pointer", fontWeight: "bold", color: "#795548" }}>
-              ⭐ Publicación Destacada — aparece primero en el listado
-            </label>
-          </div>
-        )}
-
-        {/* MAP SELECTOR */}
-        <div style={{ marginTop: 12 }}>
-          <MapSelector
-            initialLat={null}
-            initialLng={null}
-            onChange={(newCoords) => {
-              setCoords(newCoords);
-            }}
-          />
-        </div>
-
-        <div style={{ marginTop: 12 }}>
-          <button type="submit" disabled={submitting} style={{ opacity: submitting ? 0.7 : 1 }}>
-            {submitting ? 'Publicando...' : 'Publicar'}
-          </button>
-        </div>
+    <>
+      <Cabecera titulo={TITULOS[paso]} hasta={id ? `/mascota/${id}` : '/'} alVolver={paso ? () => irA(paso - 1) : undefined} />
+      <progress className="pasos" value={paso + 1} max={4} aria-label={`Paso ${paso + 1} de 4`} />
+      <form className="formulario" onSubmit={seguir} noValidate>
+        {paso === 0 && <>
+          <Opciones clase="grandes" titulo="Elige una" nombre="estado" valor={f.estado} alCambiar={pon('estado')} opciones={[['perdido', 'Se perdió', 'perdida'], ['avistado', 'La encontré', 'encontrada'], ...(f.estado === 'encontrado' ? [['encontrado', 'Está en casa', 'casa']] : [])]} />
+          <label className="subir">{vista ? <img src={vista} alt="Foto elegida" /> : <Icono n="camara" t={44} />}<span>{vista ? 'Cambiar foto' : 'Agregar foto'}</span><input type="file" aria-label="Foto de la mascota" accept="image/*" onChange={elegirFoto} /></label>
+        </>}
+        {paso === 1 && <>
+          <Opciones titulo="Animal" nombre="tipo" valor={f.tipo} alCambiar={pon('tipo')} opciones={[...TIPOS.map((t) => [t, t, iconoTipo(t)]), ['Otro', 'Otro', 'otra']]} />
+          {f.tipo === 'Otro' && <Campo nombre="¿Cuál?" placeholder="Loro, conejo…" maxLength={40} value={f.otro} onChange={pon('otro')} />}
+          <Campo nombre={f.estado === 'avistado' ? 'Nombre, si lo sabes' : 'Nombre'} maxLength={60} value={f.nombre} onChange={pon('nombre')} />
+          <div className="dos"><Campo nombre="Raza" maxLength={60} value={f.raza} onChange={pon('raza')} /><Campo nombre="Edad" maxLength={30} placeholder="3 años" value={f.edad} onChange={pon('edad')} /></div>
+          <Campo as="textarea" nombre="Señas" rows={3} maxLength={600} placeholder="Color, collar, cicatrices, carácter" value={f.descripcion} onChange={pon('descripcion')} />
+        </>}
+        {paso === 2 && <>
+          <div className="mapa-elegir"><Suspense fallback={<Cargando />}><Mapa avisos={marca} alTocar={pon('punto')} ubicacion={null} /></Suspense></div>
+          <button type="button" className="boton suave" onClick={aqui}><Icono n="aqui" />Usar mi ubicación</button>
+          <Campo nombre="Ciudad" list="ciudades" maxLength={60} value={f.ciudad} onChange={pon('ciudad')} />
+          <datalist id="ciudades">{CIUDADES.map((c) => <option key={c} value={c} />)}</datalist>
+        </>}
+        {paso === 3 && <>
+          <Campo nombre="Tu WhatsApp (opcional)" type="tel" autoComplete="tel" placeholder="300 123 4567" ayuda="Solo lo ven personas con cuenta." value={f.telefono} onChange={pon('telefono')} />
+          {usuario.premium && <label className="interruptor"><input type="checkbox" checked={Boolean(f.destacada)} onChange={pon('destacada')} /><Icono n="premium" /><span>Mostrar de primero</span></label>}
+        </>}
+        <Error>{error}</Error>
+        <button className="boton" disabled={ocupado}>{ocupado ? 'Guardando…' : paso < 3 ? 'Seguir' : id ? 'Guardar cambios' : 'Publicar aviso'}</button>
+        {id && paso === 0 && <button type="button" className="boton peligro" onClick={() => setBorrar(true)}>Borrar aviso</button>}
       </form>
-    </div>
+      {borrar && <Hoja titulo={`¿Borrar a ${f.nombre}?`} cerrar={() => setBorrar(false)}><p>También se borran la foto y los comentarios. No se puede deshacer.</p><button type="button" className="boton peligro" disabled={ocupado} onClick={eliminar}>Sí, borrar</button></Hoja>}
+    </>
   );
 }
-
-export default Publicar;

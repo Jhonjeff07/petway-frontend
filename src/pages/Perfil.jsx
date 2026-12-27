@@ -1,0 +1,20 @@
+import { Link } from 'react-router-dom';
+import { useApp } from '../lib/contexto';
+import { Icono, Logo } from '../ui/Icono';
+
+const Fila = ({ a, icono, children }) => <Link className="fila" to={a}><Icono n={icono} />{children}<Icono n="seguir" /></Link>;
+
+export default function Perfil() {
+  const { usuario } = useApp();
+  return (
+    <div className="perfil">
+      <div className="perfil-yo"><Logo t={72} /><h1>{usuario ? usuario.nombre : 'Hola, vecino'}</h1><p>{usuario ? usuario.email : 'Entra para publicar y escribir a los dueños.'}</p></div>
+      {!usuario && <Link className="boton" to="/login" state={{ volver: '/perfil' }}>Entrar</Link>}
+      <div className="filas">
+        {usuario && <Fila a="/mis-mascotas" icono="aviso">Mis avisos</Fila>}
+        {usuario?.admin ? <Fila a="/pagos-por-revisar" icono="pago">Pagos por revisar</Fila> : <Fila a="/premium" icono="premium">{usuario?.premium ? 'Mi Premium' : 'Premium'}</Fila>}
+        <Fila a="/ajustes" icono="ajustes">Ajustes</Fila>
+      </div>
+    </div>
+  );
+}

@@ -1,55 +1,102 @@
-import { Routes, Route, Navigate } from "react-router-dom";
-import { useState, useEffect } from "react";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
-import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Buscar from "./pages/Buscar";
-import Publicar from "./pages/Publicar";
-import Registro from "./pages/Registro";
-import DetalleMascota from "./pages/DetalleMascota";
-import RecuperarPassword from "./pages/RecuperarPassword";
-import RestablecerPassword from "./pages/RestablecerPassword";
-import VerificarPregunta from './pages/VerificarPregunta';
-import CambiarPassword from './pages/CambiarPassword';
-import VerificarEmail from './pages/VerificarEmail';
-import MisMascotas from './pages/MisMascotas';
-import Premium from "./pages/Premium";           // ← Nueva importación
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Contexto } from './lib/contexto';
+import { api, cuandoVenza } from './lib/api';
+import { guardar, leer } from './lib/almacen';
+import { guardarTema, temaGuardado } from './lib/tema';
+import { Barra, Cargando } from './ui/Piezas';
+import { Icono } from './ui/Icono';
+import Inicio from './pages/Inicio';
 
-import "./App.css";
+const Aviso = lazy(() => import('./pages/Aviso'));
+const Publicar = lazy(() => import('./pages/Publicar'));
+const MisAvisos = lazy(() => import('./pages/MisAvisos'));
+const Perfil = lazy(() => import('./pages/Perfil'));
+const Ajustes = lazy(() => import('./pages/Ajustes'));
+const Contrasena = lazy(() => import('./pages/Contrasena'));
+const Entrar = lazy(() => import('./pages/Entrar'));
+const Registro = lazy(() => import('./pages/Registro'));
+const Recuperar = lazy(() => import('./pages/Recuperar'));
+const VerificarEmail = lazy(() => import('./pages/VerificarEmail'));
+const Premium = lazy(() => import('./pages/Premium'));
+const Pago = lazy(() => import('./pages/Pago'));
+const PagosAdmin = lazy(() => import('./pages/PagosAdmin'));
+const NoExiste = lazy(() => import('./pages/NoExiste'));
 
-function App() {
-  const [isAuth, setIsAuth] = useState(localStorage.getItem("auth") === "true");
+const usuarioGuardado = () => { try { return leer('token') ? JSON.parse(leer('usuario')) : null; } catch { return null; } };
+
+export default function App() {
+  const [usuario, setUsuario] = useState(usuarioGuardado);
+  const [nota, setNota] = useState(null);
+  const [tema, setTema] = useState(temaGuardado);
+  const reloj = useRef();
+  const navegar = useNavigate();
+  const lugar = useLocation();
+
+  const avisar = useCallback((texto, mal = false) => {
+    clearTimeout(reloj.current);
+    setNota({ texto, mal });
+    reloj.current = setTimeout(() => setNota(null), mal ? 6000 : 3500);
+  }, []);
+  const poner = useCallback((u, token) => {
+    if (token !== undefined) guardar('token', token);
+    guardar('usuario', u && JSON.stringify(u));
+    guardar('auth', u && 'true');
+    setUsuario(u);
+  }, []);
+  const refrescar = useCallback(async () => { if (leer('token')) poner(await api.yo()); }, [poner]);
 
   useEffect(() => {
-    setIsAuth(localStorage.getItem("auth") === "true");
-  }, []);
+    cuandoVenza(() => {
+      if (!leer('token')) return;
+      poner(null, null);
+      avisar('Tu sesión terminó. Entra de nuevo', true);
+    });
+    refrescar().catch(() => {});
+  }, [avisar, poner, refrescar]);
+  useEffect(() => { window.scrollTo(0, 0); }, [lugar.pathname]);
+
+  const app = useMemo(() => ({
+    usuario, avisar, refrescar, tema,
+    iniciar: (r) => poner(r.usuario, r.token),
+    cerrar: async () => { await api.salir().catch(() => {}); poner(null, null); navegar('/'); avisar('Cerraste sesión'); },
+    cambiarTema: (t) => { guardarTema(t); setTema(t); },
+  }), [usuario, avisar, refrescar, tema, poner, navegar]);
+
+  const privada = (el) => (usuario ? el : <Navigate to="/login" replace state={{ volver: lugar.pathname }} />);
+  const conBarra = ['/', '/buscar', '/perfil'].includes(lugar.pathname);
 
   return (
-    <div className="app-container">
-      <Navbar isAuth={isAuth} setIsAuth={setIsAuth} />
-      <div className="content">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/buscar" element={<Buscar />} />
-          <Route path="/login" element={<Login setIsAuth={setIsAuth} />} />
-          <Route path="/recuperar-password" element={<RecuperarPassword />} />
-          <Route path="/verificar-pregunta" element={<VerificarPregunta />} />
-          <Route path="/restablecer-password/:token" element={<RestablecerPassword />} />
-          <Route path="/registro" element={<Registro />} />
-          <Route path="/cambiar-password" element={isAuth ? <CambiarPassword /> : <Navigate to="/login" />} />
-          <Route path="/publicar" element={isAuth ? <Publicar /> : <Navigate to="/login" />} />
-          <Route path="/mascota/:id" element={<DetalleMascota />} />
-          <Route path="/verificar-email" element={<VerificarEmail />} />
-          <Route path="/mis-mascotas" element={isAuth ? <MisMascotas /> : <Navigate to="/login" />} />
-
-          {/* Nueva ruta Premium (pública) */}
-          <Route path="/premium" element={<Premium />} />
-        </Routes>
+    <Contexto.Provider value={app}>
+      <main className={conBarra ? 'con-barra' : ''}>
+        <Suspense fallback={<Cargando />}>
+          <Routes>
+            <Route path="/" element={<Inicio />} />
+            <Route path="/buscar" element={<Navigate to="/" replace />} />
+            <Route path="/mascota/:id" element={<Aviso />} />
+            <Route path="/publicar" element={privada(<Publicar />)} />
+            <Route path="/mascota/:id/editar" element={privada(<Publicar />)} />
+            <Route path="/mis-mascotas" element={privada(<MisAvisos />)} />
+            <Route path="/perfil" element={<Perfil />} />
+            <Route path="/ajustes" element={<Ajustes />} />
+            <Route path="/cambiar-password" element={privada(<Contrasena />)} />
+            <Route path="/login" element={<Entrar />} />
+            <Route path="/registro" element={<Registro />} />
+            <Route path="/recuperar-password" element={<Recuperar />} />
+            <Route path="/restablecer-password/:token" element={<Recuperar />} />
+            <Route path="/verificar-pregunta" element={<Navigate to="/recuperar-password" replace />} />
+            <Route path="/verificar-email" element={<VerificarEmail />} />
+            <Route path="/premium" element={<Premium />} />
+            <Route path="/premium/pago" element={privada(<Pago />)} />
+            <Route path="/pagos-por-revisar" element={privada(<PagosAdmin />)} />
+            <Route path="*" element={<NoExiste />} />
+          </Routes>
+        </Suspense>
+      </main>
+      {conBarra && <Barra />}
+      <div className="notas" role="status" aria-live="polite">
+        {nota && <p className={nota.mal ? 'nota mal' : 'nota'}><Icono n={nota.mal ? 'cerrar' : 'listo'} t={20} />{nota.texto}</p>}
       </div>
-      <Footer />
-    </div>
+    </Contexto.Provider>
   );
 }
-
-export default App;

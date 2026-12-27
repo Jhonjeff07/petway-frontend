@@ -1,11 +1,10 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import App from "./App.jsx";
-import "./index.css";
-import { BrowserRouter } from "react-router-dom";
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import '@fontsource-variable/bricolage-grotesque/index.css';
+import '@fontsource-variable/hanken-grotesk/index.css';
+import './estilos.css';
+import { aplicarTema, temaGuardado } from './lib/tema';
+import App from './App';
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>
-);
+aplicarTema(temaGuardado());
+createRoot(document.getElementById('root')).render(<BrowserRouter><App /></BrowserRouter>);

@@ -1,98 +1,26 @@
-import { useState } from "react";
-import { useLocation, useNavigate, Link } from "react-router-dom";
-import { verifyEmailCode, resendVerificationCode } from "../services/api";
-import "../App.css";
+import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { api } from '../lib/api';
+import { useApp } from '../lib/contexto';
+import { Cabecera, Campo, Error } from '../ui/Piezas';
 
-function VerificarEmail() {
-    const location = useLocation();
-    const navigate = useNavigate();
-    // Si venimos desde registro, el email lo pasamos por state
-    const initialEmail = location.state?.email || "";
-
-    const [email, setEmail] = useState(initialEmail);
-    const [code, setCode] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [resendLoading, setResendLoading] = useState(false);
-    const [message, setMessage] = useState("");
-
-    const handleVerify = async (e) => {
-        e.preventDefault();
-        setMessage("");
-        if (!email || !code) {
-            setMessage("Por favor ingresa email y código.");
-            return;
-        }
-        try {
-            setLoading(true);
-            await verifyEmailCode({ email, code });
-            alert("✅ Correo verificado correctamente. Ahora puedes iniciar sesión.");
-            navigate("/login");
-        } catch (err) {
-            console.error("Error verificando código:", err);
-            setMessage(typeof err === "string" ? err : (err.response?.data?.msg || "Error verificando el código"));
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleResend = async () => {
-        if (!email) {
-            setMessage("Ingresa tu email para reenviar el código.");
-            return;
-        }
-        try {
-            setResendLoading(true);
-            await resendVerificationCode(email);
-            setMessage("✅ Código reenviado. Revisa tu correo (puede tardar algunos segundos).");
-        } catch (err) {
-            console.error("Error reenvío:", err);
-            setMessage(typeof err === "string" ? err : (err.response?.data?.msg || "Error reenviando código"));
-        } finally {
-            setResendLoading(false);
-        }
-    };
-
-    return (
-        <div className="form-page-container">
-            <h1 className="form-page-title">📧 Verificar Email</h1>
-            <p style={{ textAlign: "center" }}>
-                Ingresa el código que te enviamos por correo para verificar tu cuenta.
-            </p>
-
-            {message && <div className="error-message" style={{ color: message.startsWith("✅") ? "green" : undefined }}>{message}</div>}
-
-            <form onSubmit={handleVerify}>
-                <input
-                    type="email"
-                    name="email"
-                    placeholder="Correo"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                />
-                <input
-                    type="text"
-                    name="code"
-                    placeholder="Código (6 dígitos)"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    required
-                />
-                <button type="submit" disabled={loading}>
-                    {loading ? "Verificando..." : "Verificar Código"}
-                </button>
-            </form>
-
-            <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 12 }}>
-                <button onClick={handleResend} disabled={resendLoading} style={{ padding: "8px 12px" }}>
-                    {resendLoading ? "Reenviando..." : "Reenviar código"}
-                </button>
-                <Link to="/login" style={{ alignSelf: "center", color: "#0077b6" }}>
-                    Volver a Iniciar Sesión
-                </Link>
-            </div>
-        </div>
-    );
+export default function VerificarEmail() {
+  const lugar = useLocation(), navegar = useNavigate(), { avisar } = useApp();
+  const [email, setEmail] = useState(lugar.state?.email || ''), [code, setCode] = useState('');
+  const [error, setError] = useState(''), [ocupado, setOcupado] = useState(false);
+  const hacer = async (f) => { setError(''); setOcupado(true); try { await f(); } catch (x) { setError(x.message); } finally { setOcupado(false); } };
+  const enviar = (e) => { e.preventDefault(); hacer(async () => { await api.verificar({ email, code }); avisar('Correo confirmado. Ya puedes entrar'); navegar('/login', { replace: true, state: { email, volver: lugar.state?.volver } }); }); };
+  const reenviar = () => (email ? hacer(async () => avisar((await api.reenviar(email)).msg)) : setError('Escribe tu correo'));
+  return (
+    <>
+      <Cabecera titulo="Confirma tu correo" hasta="/login" />
+      <form className="formulario" onSubmit={enviar}>
+        {lugar.state?.email ? <p>Enviamos un código a <strong>{email}</strong>. Mira también en spam.</p> : <Campo nombre="Correo" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
+        <Campo nombre="Código de 6 números" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+        <Error>{error}</Error>
+        <button className="boton" disabled={ocupado}>Confirmar</button>
+        <button type="button" className="boton suave" disabled={ocupado} onClick={reenviar}>Enviar otro código</button>
+      </form>
+    </>
+  );
 }
-
-export default VerificarEmail;

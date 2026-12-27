@@ -1,55 +1,28 @@
-import React from 'react';
-import "./Premium.css";
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api } from '../lib/api';
+import { useApp } from '../lib/contexto';
+import { pesos } from '../lib/util';
+import { Cabecera } from '../ui/Piezas';
+import { Icono } from '../ui/Icono';
 
-const Premium = () => {
-    return (
-        <div className="premium-page">
-            <div className="premium-container">
-                <h1 className="premium-title">🐾 Petway Premium</h1>
-                <p className="premium-subtitle">Dale más visibilidad a tu mascota perdida</p>
+const INCLUYE = ['Tu aviso sale de primero en la lista', 'Tu marcador resalta en el mapa', 'Comentas en otros avisos', 'Te respondemos antes'];
 
-                <div className="premium-content">
-                    <div className="benefits">
-                        <h2>¿Qué incluye Petway Premium?</h2>
-                        <ul>
-                            <li>✅ Reporte destacado en el mapa principal</li>
-                            <li>✅ Mayor visibilidad en búsquedas</li>
-                            <li>✅ Comenta en publicaciones de otros usuarios</li>
-                            <li>✅ Tu mascota aparece primero</li>
-                            <li>✅ Soporte preferente</li>
-                        </ul>
-                    </div>
-
-                    <div className="payment-section">
-                        <h2>Activa Premium ahora</h2>
-
-                        <p className="precio-premium">$5.000 <span>COP / mes</span></p>
-
-                        <p>Escanea el código QR para realizar el pago:</p>
-
-                        <div className="qr-container">
-                            <img
-                                src="/qr-pago.jpg"
-                                alt="Código QR Pago Premium"
-                                className="qr-code"
-                            />
-                        </div>
-
-                        <div className="instructions">
-                            <p><strong>Paso 1:</strong> Realiza el pago escaneando el QR</p>
-                            <p><strong>Paso 2:</strong> Envía el comprobante por correo a:</p>
-                            <p className="email-highlight">jhonatanjcd2000@gmail.com</p>
-                            <p><strong>Paso 3:</strong> Incluye tu <strong>nombre de usuario</strong> o correo con el que te registraste</p>
-                        </div>
-
-                        <p className="note">
-                            Una vez recibido el comprobante, activaremos tu cuenta Premium en un máximo de 24 horas.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-export default Premium;
+export default function Premium() {
+  const { usuario } = useApp();
+  const [precio, setPrecio] = useState(5000);
+  useEffect(() => { api.pagoConfig().then((c) => setPrecio(c.precio)).catch(() => {}); }, []);
+  const activo = usuario?.premium, hasta = usuario?.premiumHasta;
+  return (
+    <>
+      <Cabecera titulo="Premium" hasta="/perfil" />
+      <div className="premium">
+        <Icono n="premium" t={56} />
+        <h2>{activo ? 'Tu Premium está activo' : 'Que más gente lo vea'}</h2>
+        {activo ? <p>{hasta ? `Hasta el ${new Date(hasta).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Sin fecha de vencimiento.'}</p> : <p className="precio">{pesos(precio)} <small>al mes</small></p>}
+        <ul>{INCLUYE.map((t) => <li key={t}><Icono n="listo" t={22} />{t}</li>)}</ul>
+        {(!activo || hasta) && <Link className="boton" to="/premium/pago">{activo ? 'Pagar otro mes' : `Pagar ${pesos(precio)}`}</Link>}
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,2 @@
+{ "name": "Petway", "short_name": "Petway", "lang": "es", "start_url": "/", "display": "standalone", "background_color": "#FFF0EA", "theme_color": "#FFF0EA",
+  "icons": [{ "src": "/icono-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png" }] }

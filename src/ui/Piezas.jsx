@@ -1,17 +1,21 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Icono, Logo } from './Icono';
+import { useApp } from '../lib/contexto';
 import { ESTADOS } from '../config';
 import { foto, hace, iconoTipo } from '../lib/util';
 
-export const Barra = () => (
-  <nav className="barra" aria-label="Principal">
+export const Barra = () => {
+  const { usuario } = useApp();
+  return <nav className="barra" aria-label="Principal">
     <span className="barra-marca" aria-hidden="true"><Logo t={32} />Petway</span>
     <NavLink to="/" end><Icono n="buscar" />Buscar</NavLink>
     <NavLink to="/publicar"><Icono n="aviso" />Publicar</NavLink>
+    {usuario && <NavLink className="solo-amplio" to="/mis-mascotas"><Icono n="lista" />Mis avisos</NavLink>}
+    <NavLink className="solo-amplio" to="/premium"><Icono n="premium" />Premium</NavLink>
     <NavLink to="/perfil"><Icono n="perfil" />Perfil</NavLink>
-  </nav>
-);
+  </nav>;
+};
 
 export const Cabecera = ({ titulo, hasta = '/', alVolver, children }) => {
   const navegar = useNavigate(), lugar = useLocation();

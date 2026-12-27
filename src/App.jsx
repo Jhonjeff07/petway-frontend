@@ -29,7 +29,7 @@ export default function App() {
   const [usuario, setUsuario] = useState(usuarioGuardado);
   const [nota, setNota] = useState(null);
   const [tema, setTema] = useState(temaGuardado);
-  const reloj = useRef();
+  const reloj = useRef(), cajaNotas = useRef();
   const navegar = useNavigate();
   const lugar = useLocation();
 
@@ -54,6 +54,8 @@ export default function App() {
     });
     refrescar().catch(() => {});
   }, [avisar, poner, refrescar]);
+  // Como «popover», la nota queda por encima de las hojas abiertas.
+  useEffect(() => { const c = cajaNotas.current; if (!c?.showPopover) return; if (c.matches(':popover-open')) c.hidePopover(); if (nota) c.showPopover(); }, [nota]);
   useEffect(() => { window.scrollTo(0, 0); }, [lugar.pathname]);
 
   const app = useMemo(() => ({
@@ -94,7 +96,7 @@ export default function App() {
         </Suspense>
       </main>
       {conBarra && <Barra />}
-      <div className="notas" role="status" aria-live="polite">
+      <div className="notas" ref={cajaNotas} popover="manual" role="status" aria-live="polite">
         {nota && <p className={nota.mal ? 'nota mal' : 'nota'}><Icono n={nota.mal ? 'cerrar' : 'listo'} t={20} />{nota.texto}</p>}
       </div>
     </Contexto.Provider>

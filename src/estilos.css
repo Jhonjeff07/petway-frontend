@@ -61,6 +61,15 @@ main.con-barra { padding-bottom: calc(var(--barra) + 24px + env(safe-area-inset-
 .estado { background: var(--tono); }
 .tarjeta-foto .estado, .cartel-foto .estado { position: absolute; left: 8px; bottom: 8px; }
 
+/* Filtros a la vista */
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.con-texto span, .solo-amplio, .elegir { display: none !important; }
+.rapidos { margin-bottom: 18px; }
+.rapidos label { flex: none; min-height: 44px; padding: 6px 14px; }
+.rapidos b { color: var(--tinta2); font-weight: 400; margin-left: 2px; }
+.en-mapa .rapidos { display: none; }
+.contenido { display: contents; }
+
 /* Cartel: el aviso es un cartel de poste, con sus tiritas para arrancar */
 .cartel { background: var(--carta); border-radius: 26px 26px 0 0; padding: 12px 12px 46px; margin-top: 6px; --t: 34px;
   -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--t) + 1px) no-repeat, linear-gradient(90deg, transparent 0 2.5px, #000 0 calc(100% - 2.5px), transparent 0) bottom / 12.5% var(--t) repeat-x;
@@ -76,8 +85,8 @@ main.con-barra { padding-bottom: calc(var(--barra) + 24px + env(safe-area-inset-
 
 /* Mapa: gris y algo transparente sobre el tono suave, así toma el color de la paleta activa */
 :root .leaflet-container { width: 100%; height: 100%; font: inherit; background: var(--suave); isolation: isolate; }
-.leaflet-tile-pane { filter: grayscale(1) contrast(1.15); opacity: .62; }
-[data-modo=oscuro] .leaflet-tile-pane { filter: grayscale(1) invert(1) contrast(.9); opacity: .42; }
+.leaflet-tile-pane { filter: grayscale(1) contrast(1.2); opacity: .8; }
+[data-modo=oscuro] .leaflet-tile-pane { filter: grayscale(1) invert(1) contrast(1); opacity: .55; }
 :root .leaflet-container .leaflet-control-attribution { background: var(--carta); color: var(--tinta); font-size: 12px; padding: 2px 8px; border-radius: 10px 0 0; }
 :root .leaflet-container .leaflet-control-attribution a { color: var(--tinta); text-decoration: underline; }
 .pin { position: relative; display: block; width: 46px; height: 50px; transform-origin: 50% 100%; transition: transform .18s; }
@@ -166,7 +175,8 @@ label:has(:focus-visible) { outline: 3px solid var(--prim); outline-offset: 2px;
 .premium h2 { font-size: 30px; } .premium ul { justify-self: stretch; display: grid; gap: 10px; text-align: left; margin: 4px 0 6px; } .premium li { display: flex; gap: 10px; } .premium li .icono { color: var(--prim); }
 .precio { font: 800 46px/1 var(--titulos); letter-spacing: -.03em; color: var(--prim); text-align: center; } .precio small { font: 400 17px var(--texto); letter-spacing: 0; color: var(--tinta2); }
 .cinta { margin: 4px 0 8px; padding: 9px 12px; border-radius: 14px; background: var(--acento); color: var(--sobre-acento); text-align: center; font-weight: 700; }
-.notas { position: fixed; z-index: 2000; left: 16px; right: 16px; bottom: calc(var(--barra) + 18px + env(safe-area-inset-bottom)); display: grid; justify-items: center; pointer-events: none; }
+.notas { position: fixed; z-index: 2000; left: 16px; right: 16px; bottom: calc(var(--barra) + 18px + env(safe-area-inset-bottom)); justify-items: center; pointer-events: none; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; color: inherit; top: auto; overflow: visible; }
+.notas:popover-open { display: grid; }
 .nota { display: flex; align-items: center; gap: 10px; max-width: 460px; padding: 13px 18px; border-radius: 20px; background: var(--tinta); color: var(--fondo); font-weight: 700; animation: subir .2s ease-out; }
 
 @media (min-width: 640px) {
@@ -175,9 +185,26 @@ label:has(:focus-visible) { outline: 3px solid var(--prim); outline-offset: 2px;
   .cartel-foto { aspect-ratio: 4 / 5; } .cartel h2 { font-size: 46px; }
   .hoja { margin: auto; border-radius: 28px; }
   .barra { inset: 0 0 auto; justify-content: flex-end; gap: 6px; border: 0; padding: 10px max(16px, calc((100vw - var(--ancho)) / 2 + 16px)); }
-  .barra a { flex: none; min-height: 48px; display: flex; gap: 8px; padding: 0 18px; border-radius: 24px; font-size: 16px; }
+  .barra a { flex: none; max-width: none; white-space: nowrap; min-height: 48px; display: flex; gap: 8px; padding: 0 18px; border-radius: 24px; font-size: 16px; }
   .barra-marca { display: flex; align-items: center; gap: 8px; margin-right: auto; font: 800 24px var(--titulos); letter-spacing: -.03em; }
   main.con-barra { padding-top: 72px; padding-bottom: 32px; } main:has(.en-mapa) { padding-top: 0 !important; }
   .portada h1 .logo { display: none; } .notas { bottom: 24px; }
+}
+@media (min-width: 640px) {
+  .con-texto { width: auto; display: flex; align-items: center; gap: 8px; padding: 0 18px; border-radius: 24px; font-weight: 700; }
+  .con-texto span { display: inline !important; }
+  .hoja header { padding-top: 18px; cursor: default; } .hoja header::before { display: none; }
+}
+@media (min-width: 1000px) {
+  :root { --ancho: 1360px; }
+  .con-texto { display: none; }
+  .solo-amplio { display: flex !important; }
+  .solo-angosto { display: none; }
+  .buscador { gap: 14px; }
+  .elegir { display: flex !important; align-items: center; gap: 8px; font-weight: 700; }
+  .elegir select { height: 48px; padding: 0 14px; border-radius: 24px; border: 2px solid var(--borde); background: var(--carta); }
+  .doble { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 24px; align-items: start; }
+  .doble .mapa-grande { position: sticky; top: 88px; height: calc(100dvh - 112px); border-radius: 26px; overflow: hidden; }
+  .cabecera, .cartel { max-width: 1000px; margin-left: auto; margin-right: auto; } .cabecera { padding-left: 0; padding-right: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

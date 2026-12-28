@@ -227,6 +227,17 @@ label:has(:focus-visible) { outline: 3px solid var(--prim); outline-offset: 2px;
 .notas:popover-open { display: grid; }
 .nota { display: flex; align-items: center; gap: 10px; max-width: 460px; padding: 13px 18px; border-radius: 20px; background: var(--tinta); color: var(--fondo); font-weight: 700; animation: subir .2s ease-out; }
 
+/* Página de presentación */
+.conoce { display: grid; gap: 44px; padding-top: calc(10px + env(safe-area-inset-top)); }
+.conoce > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: -20px; } .conoce > header .marca { display: flex; align-items: center; gap: 8px; font: 800 24px var(--titulos); letter-spacing: -.03em; }
+.conoce h1 { font-size: clamp(38px, 11vw, 68px); line-height: 1; } .conoce h2 { font-size: 28px; }
+.gancho { display: grid; gap: 28px; align-items: center; } .gancho > div { display: grid; gap: 14px; } .gancho p { font-size: 19px; }
+.gancho form, .gancho .invita { display: grid; gap: 14px; padding: 20px; border-radius: 28px; background: var(--carta); }
+.beneficios { display: grid; gap: 14px; } .beneficios li { display: grid; gap: 8px; align-content: start; padding: 20px; border-radius: 26px; background: var(--carta); } .beneficios .icono { width: 64px; height: 64px; padding: 14px; border-radius: 50%; background: var(--suave); color: var(--prim); } .beneficios h2 { font-size: 23px; }
+.origen { display: grid; gap: 14px; padding: 24px 20px; border-radius: 28px; background: var(--prim); color: var(--sobre); } .origen p:not(:last-child) { font: 650 22px/1.3 var(--titulos); }
+.planes { display: grid; gap: 14px; } .planes > div { display: grid; gap: 6px; align-content: start; padding: 20px; border-radius: 26px; background: var(--carta); } .planes .precio { text-align: left; font-size: 40px; }
+.opina { display: grid; gap: 14px; justify-items: center; text-align: center; } .opina .boton { max-width: 340px; }
+
 @media (min-width: 640px) {
   .rejilla { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 28px 18px; }
   .cartel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 16px 52px; }
@@ -244,6 +255,7 @@ label:has(:focus-visible) { outline: 3px solid var(--prim); outline-offset: 2px;
   .hoja header { padding-top: 18px; cursor: default; } .hoja header::before { display: none; }
 }
 @media (min-width: 1000px) {
+  .gancho { grid-template-columns: 1.25fr 1fr; gap: 56px; padding: 28px 0; } .beneficios { grid-template-columns: repeat(3, 1fr); } .planes { grid-template-columns: 1fr 1fr; } .origen { padding: 40px; } .origen p:not(:last-child) { font-size: 30px; max-width: 26em; } .conoce { max-width: 1120px; margin: auto; }
   :root { --ancho: 1360px; }
   .con-texto { display: none; }
   .solo-amplio { display: flex !important; }

@@ -6,7 +6,7 @@ import { Cabecera, Campo, Error } from '../ui/Piezas';
 
 export default function Registro() {
   const navegar = useNavigate(), lugar = useLocation();
-  const [f, setF] = useState({ nombre: '', email: '', password: '', preguntaSecreta: '', respuestaSecreta: '' });
+  const [f, setF] = useState({ nombre: lugar.state?.nombre || '', email: lugar.state?.email || '', password: '', preguntaSecreta: '', respuestaSecreta: '' });
   const [error, setError] = useState(''), [ocupado, setOcupado] = useState(false);
   const pon = (k) => ({ value: f[k], onChange: (e) => setF({ ...f, [k]: e.target.value }), required: true });
   const enviar = async (e) => {

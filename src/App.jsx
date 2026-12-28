@@ -29,6 +29,7 @@ const Placas = lazy(() => import('./pages/Placas'));
 const PlacaForma = lazy(() => import('./pages/PlacaForma'));
 const Placa = lazy(() => import('./pages/Placa'));
 const PlacaPublica = lazy(() => import('./pages/PlacaPublica'));
+const Conoce = lazy(() => import('./pages/Conoce'));
 const NoExiste = lazy(() => import('./pages/NoExiste'));
 
 const usuarioGuardado = () => { try { return leer('token') ? JSON.parse(leer('usuario')) : null; } catch { return null; } };
@@ -109,6 +110,7 @@ export default function App() {
             <Route path="/placas/:id" element={privada(<Placa />)} />
             <Route path="/placas/:id/editar" element={privada(<PlacaForma />)} />
             <Route path="/p/:codigo" element={<PlacaPublica />} />
+            <Route path="/conoce" element={<Conoce />} />
             <Route path="*" element={<NoExiste />} />
           </Routes>
         </Suspense>

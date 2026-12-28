@@ -31,6 +31,7 @@ export const api = {
   avisos: () => get('/mascotas'), cerca: (lat, lng, km) => get(`/mascotas/near?lat=${lat}&lng=${lng}&radius=${km * 1000}`), mios: () => get('/mascotas/mias'), aviso: (id) => get(`/mascotas/${id}`),
   publicar: (f) => post('/mascotas', f), editar: (id, f) => pedir('PUT', `/mascotas/${id}`, f), estado: (id, estado, historia) => pedir('PATCH', `/mascotas/${id}/estado`, { estado, historia }), borrar: (id) => pedir('DELETE', `/mascotas/${id}`),
   comentarios: (id) => get(`/mascotas/${id}/comentarios`), comentar: (id, texto) => post(`/mascotas/${id}/comentarios`, { texto }), borrarComentario: (id, c) => pedir('DELETE', `/mascotas/${id}/comentarios/${c}`),
+  visitas: () => get('/visitas'), visitar: () => post('/visitas'),
   finales: () => get('/mascotas/finales'), coincidencias: (id) => get(`/mascotas/${id}/coincidencias`),
   avistamientos: (id) => get(`/mascotas/${id}/avistamientos`), laVi: (id, d) => post(`/mascotas/${id}/avistamientos`, d), borrarVista: (id, a) => pedir('DELETE', `/mascotas/${id}/avistamientos/${a}`),
   alerta: () => get('/alertas'), guardarAlerta: (d) => pedir('PUT', '/alertas', d), borrarAlerta: () => pedir('DELETE', '/alertas'), quitarAlerta: (token) => post('/alertas/quitar', { token }),

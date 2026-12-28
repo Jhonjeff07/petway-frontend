@@ -1,6 +1,7 @@
 export const API = (import.meta.env.VITE_API_URL || 'https://petway-backend.onrender.com').replace(/\/$/, '');
 export const MAPA_URL = import.meta.env.VITE_MAPA_URL || 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 export const CORREO_SOPORTE = 'jhonatanjcd2000@gmail.com';
+export const ENCUESTA = 'https://forms.gle/xC2mArumBTjESiiu6';
 export const LLAVE_PAGO = '@JEF848';
 export const BOGOTA = [4.6097, -74.0817];
 export const PREGUNTAS = ['¿Cuál es el nombre de tu primera mascota?', '¿En qué ciudad naciste?', '¿Cuál es el nombre de tu madre?', '¿Cuál es tu comida favorita?'];

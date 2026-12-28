@@ -25,6 +25,10 @@ const ReportesAdmin = lazy(() => import('./pages/ReportesAdmin'));
 const Alertas = lazy(() => import('./pages/Alertas'));
 const QuitarAlerta = lazy(() => import('./pages/QuitarAlerta'));
 const Finales = lazy(() => import('./pages/Finales'));
+const Placas = lazy(() => import('./pages/Placas'));
+const PlacaForma = lazy(() => import('./pages/PlacaForma'));
+const Placa = lazy(() => import('./pages/Placa'));
+const PlacaPublica = lazy(() => import('./pages/PlacaPublica'));
 const NoExiste = lazy(() => import('./pages/NoExiste'));
 
 const usuarioGuardado = () => { try { return leer('token') ? JSON.parse(leer('usuario')) : null; } catch { return null; } };
@@ -100,6 +104,11 @@ export default function App() {
             <Route path="/alertas" element={privada(<Alertas />)} />
             <Route path="/alertas/quitar/:token" element={<QuitarAlerta />} />
             <Route path="/finales-felices" element={<Finales />} />
+            <Route path="/placas" element={privada(<Placas />)} />
+            <Route path="/placas/nueva" element={privada(<PlacaForma />)} />
+            <Route path="/placas/:id" element={privada(<Placa />)} />
+            <Route path="/placas/:id/editar" element={privada(<PlacaForma />)} />
+            <Route path="/p/:codigo" element={<PlacaPublica />} />
             <Route path="*" element={<NoExiste />} />
           </Routes>
         </Suspense>

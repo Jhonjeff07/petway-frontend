@@ -93,7 +93,7 @@ export default function Aviso() {
           </div>
         </div>
       </article>
-      {hoja === 'compartir' && <Compartir m={m} mio={mio} cerrar={cerrar} />}
+      {hoja === 'compartir' && <Compartir m={m} mio={mio} cerrar={cerrar} alCambiar={(x) => setM((y) => ({ ...y, ...x }))} />}
       {hoja === 'lugar' && <Lugar m={m} vistas={vistas} setVistas={setVistas} cerrar={cerrar} />}
       {hoja === 'comentarios' && <Comentarios m={m} lista={comentarios} setLista={setComentarios} cerrar={cerrar} />}
       {hoja === 'parecidas' && <Coincidencias m={m} lista={parecidas} cerrar={cerrar} />}

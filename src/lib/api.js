@@ -34,6 +34,8 @@ export const api = {
   finales: () => get('/mascotas/finales'), coincidencias: (id) => get(`/mascotas/${id}/coincidencias`),
   avistamientos: (id) => get(`/mascotas/${id}/avistamientos`), laVi: (id, d) => post(`/mascotas/${id}/avistamientos`, d), borrarVista: (id, a) => pedir('DELETE', `/mascotas/${id}/avistamientos/${a}`),
   alerta: () => get('/alertas'), guardarAlerta: (d) => pedir('PUT', '/alertas', d), borrarAlerta: () => pedir('DELETE', '/alertas'), quitarAlerta: (token) => post('/alertas/quitar', { token }),
+  placas: () => get('/placas'), placa: (id) => get(`/placas/${id}`), crearPlaca: (f) => post('/placas', f), editarPlaca: (id, f) => pedir('PUT', `/placas/${id}`, f), borrarPlaca: (id) => pedir('DELETE', `/placas/${id}`),
+  placaPublica: (c) => get(`/placas/publica/${c}`), contactoPlaca: (c) => post(`/placas/publica/${c}/contacto`), telefonoPublico: (id, publico) => pedir('PATCH', `/mascotas/${id}/telefono-publico`, { publico }),
   reportar: (d) => post('/reportes', d), reportes: () => get('/reportes'), decidirReporte: (id, accion) => pedir('PATCH', `/reportes/${id}`, { accion }),
   pagoConfig: () => get('/pagos/config'), miPago: () => get('/pagos/mio'), iniciarPago: () => post('/pagos'), comprobante: (id, comprobante) => post(`/pagos/${id}/comprobante`, { comprobante }), simularPago: (id) => post(`/pagos/${id}/simular`),
   pagosPendientes: () => get('/pagos/pendientes'), revisarPago: (id, accion) => pedir('PATCH', `/pagos/${id}`, { accion }),

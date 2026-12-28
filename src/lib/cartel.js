@@ -10,7 +10,7 @@ const traerFoto = async (url) => {
   try { return await createImageBitmap(await (await fetch(foto(url))).blob()); } catch { return null; }
 };
 // Achica la letra hasta que el texto quepa en el ancho.
-const cabe = (x, texto, ancho, px, fuente, peso) => { do { x.font = `${peso} ${px}px ${fuente}`; px -= 4; } while (px > 30 && x.measureText(texto).width > ancho); };
+export const cabe = (x, texto, ancho, px, fuente, peso) => { do { x.font = `${peso} ${px}px ${fuente}`; px -= 4; } while (px > 30 && x.measureText(texto).width > ancho); };
 const renglones = (x, texto, ancho, max) => {
   const r = []; let l = '';
   for (const p of texto.split(/\s+/)) { const n = l ? `${l} ${p}` : p; if (x.measureText(n).width <= ancho) l = n; else { if (l) r.push(l); l = p; } }
@@ -67,13 +67,20 @@ export const dibujarCartel = async (lienzo, m, qr, telefono) => {
   } else { x.fillStyle = color; x.textAlign = 'center'; x.font = `800 64px ${T}`; x.fillText(window.location.host, W / 2, H - 90); }
 };
 
+// Baja el PDF con un nombre sencillo.
+export const bajarPDF = async (lienzo, nombre) => {
+  const url = URL.createObjectURL(await aPDF(lienzo));
+  Object.assign(document.createElement('a'), { href: url, download: `${nombre.normalize('NFD').replace(/[^\w -]/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'petway'}.pdf` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+};
+
 export const aPDF = async (lienzo) => {
   const jpg = await new Promise((ok) => lienzo.toBlob(ok, 'image/jpeg', 0.9));
   const dibujo = 'q 612 0 0 792 0 0 cm /I Do Q';
   const objetos = [
     ['<</Type/Catalog/Pages 2 0 R>>'], ['<</Type/Pages/Kids[3 0 R]/Count 1>>'],
     ['<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>'],
-    [`<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.size}>>stream\n`, jpg, '\nendstream'],
+    [`<</Type/XObject/Subtype/Image/Width ${lienzo.width}/Height ${lienzo.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.size}>>stream\n`, jpg, '\nendstream'],
     [`<</Length ${dibujo.length}>>stream\n${dibujo}\nendstream`],
   ];
   const partes = ['%PDF-1.4\n'], inicios = []; let n = partes[0].length;

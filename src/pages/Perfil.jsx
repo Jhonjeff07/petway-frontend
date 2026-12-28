@@ -15,6 +15,7 @@ export default function Perfil() {
         {usuario?.admin ? <Fila a="/pagos-por-revisar" icono="pago">Pagos por revisar</Fila> : <Fila clase="solo-angosto" a="/premium" icono="premium">{usuario?.premium ? 'Mi Premium' : 'Premium'}</Fila>}
         {usuario?.admin && <Fila a="/reportes" icono="reportar">Avisos reportados</Fila>}
         {usuario && <Fila a="/alertas" icono="alerta">Alertas cerca de mí</Fila>}
+        {usuario && <Fila a="/placas" icono="placa">Placas para el collar</Fila>}
         <Fila a="/ajustes" icono="ajustes">Ajustes</Fila>
       </div>
     </div>

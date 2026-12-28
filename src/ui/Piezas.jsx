@@ -8,7 +8,7 @@ import { foto, hace, iconoTipo } from '../lib/util';
 export const Barra = () => {
   const { usuario } = useApp();
   return <nav className="barra" aria-label="Principal">
-    <span className="barra-marca" aria-hidden="true"><Logo t={32} />Petway</span>
+    <Link className="barra-marca marca" to="/" aria-label="Petway, ir al inicio"><Logo t={32} />Petway</Link>
     <NavLink to="/" end><Icono n="buscar" />Buscar</NavLink>
     <NavLink to="/publicar"><Icono n="aviso" />Publicar</NavLink>
     {usuario && <NavLink className="solo-amplio" to="/mis-mascotas"><Icono n="lista" />Mis avisos</NavLink>}
@@ -17,7 +17,7 @@ export const Barra = () => {
   </nav>;
 };
 
-export const Cabecera = ({ titulo, hasta = '/', alVolver, children }) => {
+export const Cabecera = ({ titulo, hasta = '/', alVolver, sinLogo, children }) => {
   const navegar = useNavigate(), lugar = useLocation();
   const volver = () => (alVolver ? alVolver() : lugar.key === 'default' ? navegar(hasta) : navegar(-1));
   return (
@@ -25,6 +25,7 @@ export const Cabecera = ({ titulo, hasta = '/', alVolver, children }) => {
       <button type="button" className="redondo" aria-label="Volver" onClick={volver}><Icono n="atras" /></button>
       <h1>{titulo}</h1>
       {children}
+      {!sinLogo && <Link className="marca" to="/" aria-label="Petway, ir al inicio"><Logo t={34} /></Link>}
     </header>
   );
 };
@@ -69,3 +70,5 @@ export const Opciones = ({ titulo, nombre, valor, alCambiar, opciones, clase = '
 );
 
 export const Error = ({ children }) => (children ? <p className="error" role="alert">{children}</p> : null);
+
+export const Pie = () => <footer className="pie">© {new Date().getFullYear()} PetWay - Todos los derechos reservados</footer>;

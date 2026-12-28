@@ -6,7 +6,7 @@ import { PREGUNTAS } from '../config';
 import { Cabecera, Campo, Error, Opciones } from '../ui/Piezas';
 
 export default function Contrasena() {
-  const navegar = useNavigate(), { avisar } = useApp();
+  const navegar = useNavigate(), { avisar, renovar } = useApp();
   const [que, setQue] = useState('clave');
   const [f, setF] = useState({ currentPassword: '', newPassword: '', otra: '', securityQuestion: '', securityAnswer: '' });
   const [error, setError] = useState(''), [ocupado, setOcupado] = useState(false);
@@ -16,7 +16,7 @@ export default function Contrasena() {
     if (que === 'clave' && f.newPassword !== f.otra) return setError('Las contraseñas no son iguales');
     setOcupado(true);
     const { currentPassword, newPassword, securityQuestion, securityAnswer } = f;
-    try { await api.cambiarClave(que === 'clave' ? { currentPassword, newPassword } : { currentPassword, securityQuestion, securityAnswer }); avisar('Cambios guardados'); navegar('/ajustes', { replace: true }); } catch (x) { setError(x.message); setOcupado(false); }
+    try { const r = await api.cambiarClave(que === 'clave' ? { currentPassword, newPassword } : { currentPassword, securityQuestion, securityAnswer }); renovar(r.token); avisar('Cambios guardados'); navegar('/ajustes', { replace: true }); } catch (x) { setError(x.message); setOcupado(false); }
   };
   return (
     <>

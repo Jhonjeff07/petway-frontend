@@ -4,7 +4,7 @@ import { Contexto } from './lib/contexto';
 import { api, cuandoVenza } from './lib/api';
 import { guardar, leer } from './lib/almacen';
 import { guardarTema, temaGuardado } from './lib/tema';
-import { Barra, Cargando } from './ui/Piezas';
+import { Barra, Cargando, Pie } from './ui/Piezas';
 import { Icono } from './ui/Icono';
 import Inicio from './pages/Inicio';
 
@@ -63,6 +63,7 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [lugar.pathname]);
 
   const app = useMemo(() => ({
+    renovar: (token) => guardar('token', token),
     usuario, avisar, refrescar, tema,
     iniciar: (r) => poner(r.usuario, r.token),
     cerrar: async () => { await api.salir().catch(() => {}); poner(null, null); navegar('/'); avisar('Cerraste sesión'); },
@@ -103,6 +104,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </main>
+      <Pie />
       {conBarra && <Barra />}
       <div className="notas" ref={cajaNotas} popover="manual" role="status" aria-live="polite">
         {nota && <p className={nota.mal ? 'nota mal' : 'nota'}><Icono n={nota.mal ? 'cerrar' : 'listo'} t={20} />{nota.texto}</p>}

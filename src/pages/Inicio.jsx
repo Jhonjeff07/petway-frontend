@@ -67,7 +67,7 @@ export default function Inicio() {
   return (
     <div className={mapa ? 'inicio en-mapa' : 'inicio'}>
       <div className="portada">
-        {!mapa && <h1><Logo t={44} />Ayúdalos a volver a casa</h1>}
+        {!mapa && <div className="titular"><Link className="marca" to="/" aria-label="Petway, ir al inicio" onClick={() => { setTexto(''); aplicar(SIN); window.scrollTo(0, 0); }}><Logo t={44} /></Link><h1>Ayúdalos a volver a casa</h1></div>}
         <div className="buscador">
           <label className="caja-buscar"><Icono n="buscar" t={22} /><input type="search" aria-label="Buscar mascotas" placeholder="Raza o ciudad" value={texto} onChange={(e) => { setTexto(e.target.value); setElegido(null); }} /></label>
           <button type="button" className={puestos ? 'redondo con-texto puesto' : 'redondo con-texto'} aria-label={puestos ? `Filtros, ${puestos} puestos` : 'Filtros'} onClick={() => setAbierta(true)}><Icono n="filtros" /><span>Filtros</span></button>

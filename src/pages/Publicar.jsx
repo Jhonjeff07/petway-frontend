@@ -75,7 +75,7 @@ export default function Publicar() {
 
   return (
     <>
-      <Cabecera titulo={TITULOS[paso]} hasta={id ? `/mascota/${id}` : '/'} alVolver={paso ? () => irA(paso - 1) : undefined} />
+      <Cabecera sinLogo titulo={TITULOS[paso]} hasta={id ? `/mascota/${id}` : '/'} alVolver={paso ? () => irA(paso - 1) : undefined} />
       <progress className="pasos" value={paso + 1} max={4} aria-label={`Paso ${paso + 1} de 4`} />
       <form className="formulario" onSubmit={seguir} noValidate>
         {paso === 0 && <>

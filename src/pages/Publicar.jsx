@@ -11,6 +11,7 @@ import { Icono } from '../ui/Icono';
 const Mapa = lazy(() => import('../ui/Mapa'));
 const TITULOS = ['¿Qué pasó?', '¿Cómo es?', '¿Dónde fue?', '¿Cómo te escriben?'];
 const NUEVO = { estado: 'perdido', nombre: '', tipo: 'Perro', otro: '', raza: '', edad: '', descripcion: '', ciudad: '', telefono: '', destacada: false, punto: null };
+const MAX_FOTOS = 4;
 const TIPOS = ['Perro', 'Gato'];
 
 const desde = (m) => ({
@@ -22,8 +23,7 @@ export default function Publicar() {
   const { id } = useParams(), navegar = useNavigate();
   const { usuario, avisar } = useApp();
   const [f, setF] = useState(NUEVO);
-  const [archivo, setArchivo] = useState(null);
-  const [fotoVieja, setFotoVieja] = useState(null);
+  const [fotos, setFotos] = useState([]); // { vista, original } si ya estaba, { vista, archivo } si es nueva
   const [listo, setListo] = useState(!id);
   const [ajeno, setAjeno] = useState('');
   const [paso, setPaso] = useState(0);
@@ -34,15 +34,18 @@ export default function Publicar() {
 
   useEffect(() => {
     if (!id) return;
-    api.aviso(id).then((m) => { if (m.usuario?._id !== usuario._id) setAjeno('Solo quien publicó puede editarlo'); setF(desde(m)); setFotoVieja(foto(m.fotoUrl)); setListo(true); }).catch((e) => { setAjeno(e.message); setListo(true); });
+    api.aviso(id).then((m) => { if (m.usuario?._id !== usuario._id) setAjeno('Solo quien publicó puede editarlo'); setF(desde(m)); setFotos(m.fotos.map((u) => ({ vista: foto(u), original: u }))); setListo(true); }).catch((e) => { setAjeno(e.message); setListo(true); });
   }, [id, usuario._id]);
 
-  const vista = useMemo(() => (archivo ? URL.createObjectURL(archivo) : fotoVieja), [archivo, fotoVieja]);
-  useEffect(() => () => { if (vista?.startsWith('blob:')) URL.revokeObjectURL(vista); }, [vista]);
   const tipo = f.tipo === 'Otro' ? f.otro.trim() : f.tipo;
   const marca = useMemo(() => (f.punto ? [{ _id: 'nuevo', nombre: 'Lugar marcado', tipo, estado: f.estado, ubicacion: { coordinates: [f.punto[1], f.punto[0]] } }] : []), [f.punto, f.estado, tipo]);
 
-  const elegirFoto = async (e) => { const a = e.target.files[0]; e.target.value = ''; if (!a) return; try { setArchivo(await achicar(a)); setError(''); } catch (x) { setError(x.message); } };
+  const elegirFoto = async (e) => {
+    const elegidas = [...e.target.files], caben = elegidas.slice(0, MAX_FOTOS - fotos.length); e.target.value = '';
+    if (!elegidas.length) return;
+    setError(elegidas.length > caben.length ? `Caben ${MAX_FOTOS} fotos. Tomamos las primeras` : '');
+    for (const a of caben) { try { const archivo = await achicar(a); setFotos((x) => [...x, { archivo, vista: URL.createObjectURL(archivo) }]); } catch (x) { setError(x.message); } }
+  };
   const falta = () => {
     if (paso === 1 && !tipo) return 'Escribe qué animal es';
     if (paso === 1 && !f.nombre.trim() && f.estado !== 'avistado') return 'Escribe su nombre';
@@ -58,7 +61,9 @@ export default function Publicar() {
     if (paso < 3) return irA(paso + 1);
     const d = new FormData();
     Object.entries({ nombre: f.nombre.trim() || `${tipo} sin nombre`, tipo, raza: f.raza, edad: f.edad, descripcion: f.descripcion, ciudad: f.ciudad, telefono: f.telefono, estado: f.estado, destacada: String(Boolean(f.destacada)), lat: f.punto[0], lng: f.punto[1] }).forEach(([k, v]) => d.append(k, v));
-    if (archivo) d.append('foto', archivo);
+    const nuevas = fotos.filter((x) => x.archivo);
+    nuevas.forEach((x) => d.append('fotos', x.archivo));
+    d.append('orden', JSON.stringify(fotos.map((x) => x.original || `nueva:${nuevas.indexOf(x)}`)));
     setOcupado(true); setError('');
     try { const m = id ? await api.editar(id, d) : await api.publicar(d); avisar(id ? 'Cambios guardados' : 'Aviso publicado'); navegar(`/mascota/${m._id}`, { replace: true }); } catch (y) { setError(y.message); } finally { setOcupado(false); }
   };
@@ -75,7 +80,12 @@ export default function Publicar() {
       <form className="formulario" onSubmit={seguir} noValidate>
         {paso === 0 && <>
           <Opciones clase="grandes" titulo="Elige una" nombre="estado" valor={f.estado} alCambiar={pon('estado')} opciones={[['perdido', 'Se perdió', 'perdida'], ['avistado', 'La encontré', 'encontrada'], ...(f.estado === 'encontrado' ? [['encontrado', 'Está en casa', 'casa']] : [])]} />
-          <label className="subir">{vista ? <img src={vista} alt="Foto elegida" /> : <Icono n="camara" t={44} />}<span>{vista ? 'Cambiar foto' : 'Agregar foto'}</span><input type="file" aria-label="Foto de la mascota" accept="image/*" onChange={elegirFoto} /></label>
+          {fotos.length > 0 && <ul className="mis-fotos">{fotos.map((x, i) => (
+            <li key={x.vista} data-fila><img src={x.vista} alt={`Foto ${i + 1}`} />
+              {i ? <button type="button" className="chico" onClick={() => setFotos([x, ...fotos.filter((y) => y !== x)])}>Poner primera</button> : <span className="chico">Principal</span>}
+              <button type="button" className="redondo" aria-label="Quitar foto" onClick={() => setFotos(fotos.filter((y) => y !== x))}><Icono n="cerrar" t={20} /></button></li>
+          ))}</ul>}
+          {fotos.length < MAX_FOTOS && <label className={fotos.length ? 'subir baja' : 'subir'}><Icono n="camara" t={fotos.length ? 28 : 44} /><span>{fotos.length ? 'Agregar otra foto' : 'Agregar fotos'}</span><input type="file" multiple aria-label="Fotos de la mascota" accept="image/*" onChange={elegirFoto} /></label>}
         </>}
         {paso === 1 && <>
           <Opciones titulo="Animal" nombre="tipo" valor={f.tipo} alCambiar={pon('tipo')} opciones={[...TIPOS.map((t) => [t, t, iconoTipo(t)]), ['Otro', 'Otro', 'otra']]} />
@@ -98,7 +108,7 @@ export default function Publicar() {
         <button className="boton" disabled={ocupado}>{ocupado ? 'Guardando…' : paso < 3 ? 'Seguir' : id ? 'Guardar cambios' : 'Publicar aviso'}</button>
         {id && paso === 0 && <button type="button" className="boton peligro" onClick={() => setBorrar(true)}>Borrar aviso</button>}
       </form>
-      {borrar && <Hoja titulo={`¿Borrar a ${f.nombre}?`} cerrar={() => setBorrar(false)}><p>También se borran la foto y los comentarios. No se puede deshacer.</p><button type="button" className="boton peligro" disabled={ocupado} onClick={eliminar}>Sí, borrar</button></Hoja>}
+      {borrar && <Hoja titulo={`¿Borrar a ${f.nombre}?`} cerrar={() => setBorrar(false)}><p>También se borran las fotos y los comentarios. No se puede deshacer.</p><button type="button" className="boton peligro" disabled={ocupado} onClick={eliminar}>Sí, borrar</button></Hoja>}
     </>
   );
 }

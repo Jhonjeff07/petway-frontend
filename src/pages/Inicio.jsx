@@ -61,6 +61,7 @@ export default function Inicio() {
       && q.every((p) => plano(`${m.nombre} ${m.tipo} ${m.raza || ''} ${m.ciudad} ${m.descripcion || ''}`).includes(p)));
   }, [avisos, texto, filtros.tipo]);
   const lista = useMemo(() => base.filter((m) => !filtros.estado || m.estado === filtros.estado), [base, filtros.estado]);
+  const enCasa = (avisos || []).filter((m) => m.estado === 'encontrado').length;
   const puestos = [filtros.estado, filtros.tipo, filtros.km].filter(Boolean).length;
 
   return (
@@ -78,6 +79,8 @@ export default function Inicio() {
           <label key={v}><input type="radio" name="rapido" checked={filtros.estado === v} onChange={() => aplicar({ ...filtros, estado: v })} /><span>{t} <b>{avisos ? base.filter((m) => !v || m.estado === v).length : ''}</b></span></label>
         ))}</div></fieldset>
       </div>
+
+      {!mapa && enCasa > 0 && <Link className="fila finales" to="/finales-felices"><Icono n="feliz" />{enCasa === 1 ? '1 ya volvió a casa' : `${enCasa} ya volvieron a casa`}<Icono n="seguir" /></Link>}
 
       {falla ? <Vacio icono="otra" titulo="No pudimos cargar los avisos" texto={falla}><button type="button" className="boton" onClick={() => traer(yo, filtros.km)}>Reintentar</button></Vacio>
         : !avisos ? <Cargando />

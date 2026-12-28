@@ -21,6 +21,10 @@ const VerificarEmail = lazy(() => import('./pages/VerificarEmail'));
 const Premium = lazy(() => import('./pages/Premium'));
 const Pago = lazy(() => import('./pages/Pago'));
 const PagosAdmin = lazy(() => import('./pages/PagosAdmin'));
+const ReportesAdmin = lazy(() => import('./pages/ReportesAdmin'));
+const Alertas = lazy(() => import('./pages/Alertas'));
+const QuitarAlerta = lazy(() => import('./pages/QuitarAlerta'));
+const Finales = lazy(() => import('./pages/Finales'));
 const NoExiste = lazy(() => import('./pages/NoExiste'));
 
 const usuarioGuardado = () => { try { return leer('token') ? JSON.parse(leer('usuario')) : null; } catch { return null; } };
@@ -91,6 +95,10 @@ export default function App() {
             <Route path="/premium" element={<Premium />} />
             <Route path="/premium/pago" element={privada(<Pago />)} />
             <Route path="/pagos-por-revisar" element={privada(<PagosAdmin />)} />
+            <Route path="/reportes" element={privada(<ReportesAdmin />)} />
+            <Route path="/alertas" element={privada(<Alertas />)} />
+            <Route path="/alertas/quitar/:token" element={<QuitarAlerta />} />
+            <Route path="/finales-felices" element={<Finales />} />
             <Route path="*" element={<NoExiste />} />
           </Routes>
         </Suspense>

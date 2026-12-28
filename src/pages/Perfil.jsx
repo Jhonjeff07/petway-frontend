@@ -13,6 +13,8 @@ export default function Perfil() {
       <div className="filas">
         {usuario && <Fila clase="solo-angosto" a="/mis-mascotas" icono="aviso">Mis avisos</Fila>}
         {usuario?.admin ? <Fila a="/pagos-por-revisar" icono="pago">Pagos por revisar</Fila> : <Fila clase="solo-angosto" a="/premium" icono="premium">{usuario?.premium ? 'Mi Premium' : 'Premium'}</Fila>}
+        {usuario?.admin && <Fila a="/reportes" icono="reportar">Avisos reportados</Fila>}
+        {usuario && <Fila a="/alertas" icono="alerta">Alertas cerca de mí</Fila>}
         <Fila a="/ajustes" icono="ajustes">Ajustes</Fila>
       </div>
     </div>

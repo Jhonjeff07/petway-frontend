@@ -29,8 +29,12 @@ export const api = {
   pregunta: (email) => post('/usuarios/obtener-pregunta', { email }), respuesta: (d) => post('/usuarios/verificar-respuesta', d), restablecer: (d) => post('/usuarios/restablecer-password', d),
   cambiarClave: (d) => post('/usuarios/cambiar-password', d), verificar: (d) => post('/usuarios/verify-email', d), reenviar: (email) => post('/usuarios/resend-verification', { email }),
   avisos: () => get('/mascotas'), cerca: (lat, lng, km) => get(`/mascotas/near?lat=${lat}&lng=${lng}&radius=${km * 1000}`), mios: () => get('/mascotas/mias'), aviso: (id) => get(`/mascotas/${id}`),
-  publicar: (f) => post('/mascotas', f), editar: (id, f) => pedir('PUT', `/mascotas/${id}`, f), estado: (id, estado) => pedir('PATCH', `/mascotas/${id}/estado`, { estado }), borrar: (id) => pedir('DELETE', `/mascotas/${id}`),
+  publicar: (f) => post('/mascotas', f), editar: (id, f) => pedir('PUT', `/mascotas/${id}`, f), estado: (id, estado, historia) => pedir('PATCH', `/mascotas/${id}/estado`, { estado, historia }), borrar: (id) => pedir('DELETE', `/mascotas/${id}`),
   comentarios: (id) => get(`/mascotas/${id}/comentarios`), comentar: (id, texto) => post(`/mascotas/${id}/comentarios`, { texto }), borrarComentario: (id, c) => pedir('DELETE', `/mascotas/${id}/comentarios/${c}`),
+  finales: () => get('/mascotas/finales'), coincidencias: (id) => get(`/mascotas/${id}/coincidencias`),
+  avistamientos: (id) => get(`/mascotas/${id}/avistamientos`), laVi: (id, d) => post(`/mascotas/${id}/avistamientos`, d), borrarVista: (id, a) => pedir('DELETE', `/mascotas/${id}/avistamientos/${a}`),
+  alerta: () => get('/alertas'), guardarAlerta: (d) => pedir('PUT', '/alertas', d), borrarAlerta: () => pedir('DELETE', '/alertas'), quitarAlerta: (token) => post('/alertas/quitar', { token }),
+  reportar: (d) => post('/reportes', d), reportes: () => get('/reportes'), decidirReporte: (id, accion) => pedir('PATCH', `/reportes/${id}`, { accion }),
   pagoConfig: () => get('/pagos/config'), miPago: () => get('/pagos/mio'), iniciarPago: () => post('/pagos'), comprobante: (id, comprobante) => post(`/pagos/${id}/comprobante`, { comprobante }), simularPago: (id) => post(`/pagos/${id}/simular`),
   pagosPendientes: () => get('/pagos/pendientes'), revisarPago: (id, accion) => pedir('PATCH', `/pagos/${id}`, { accion }),
 };

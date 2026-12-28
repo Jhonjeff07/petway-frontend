@@ -112,6 +112,37 @@ main:has(.en-mapa) + .barra { display: none; }
 .mapa-elegir { height: min(46dvh, 380px); border-radius: 22px; overflow: hidden; }
 .mapa-hoja { height: 44dvh; border-radius: 20px; overflow: hidden; }
 
+/* Recorrido y zona de alerta */
+.paso { display: grid; place-items: center; flex: none; width: 34px; height: 34px; margin: 5px; border-radius: 50%; background: var(--tinta); color: var(--fondo); border: 3px solid var(--carta); font: 800 16px/1 var(--titulos); }
+.camino { stroke: var(--tinta); stroke-width: 4; stroke-dasharray: 2 10; stroke-linecap: round; fill: none; }
+.zona { stroke: var(--prim); stroke-width: 3; fill: var(--prim); fill-opacity: .14; }
+.vistas { list-style: none; padding: 0; display: grid; gap: 8px; }
+.vistas li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 18px; background: var(--carta); }
+.vistas p { flex: 1; min-width: 0; } .vistas small { display: block; color: var(--tinta2); }
+
+/* Fotos */
+.carrusel { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.carrusel::-webkit-scrollbar { display: none; }
+.carrusel img { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.siguiente { position: absolute; right: 8px; bottom: 8px; min-height: 44px; padding: 0 10px 0 14px; display: flex; align-items: center; gap: 4px; border-radius: 22px; background: var(--carta); color: var(--prim); font-weight: 700; }
+.mis-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mis-fotos li { position: relative; aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: var(--suave); }
+.mis-fotos img { width: 100%; height: 100%; object-fit: cover; }
+.mis-fotos .redondo { position: absolute; top: 6px; right: 6px; background: var(--carta); }
+.mis-fotos .chico { position: absolute; left: 6px; right: 6px; bottom: 6px; min-height: 44px; display: grid; place-items: center; border-radius: 22px; background: var(--carta); color: var(--prim); font-weight: 700; font-size: 15px; }
+.mis-fotos span.chico { color: var(--tinta); right: auto; padding: 0 14px; min-height: 34px; }
+
+/* Cartel, coincidencias y finales felices */
+.cartel-vista { width: min(100%, 320px); aspect-ratio: 17 / 22; justify-self: center; background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgb(0 0 0 / .22); }
+.hoja .fila { background: var(--carta); }
+.acciones .resalta { background: var(--acento); color: var(--sobre-acento); } .acciones .resalta .icono { color: inherit !important; }
+.parecida > img, .parecida > .sin-foto { width: 60px; height: 60px; object-fit: cover; border-radius: 14px; } .parecida > span:not(.sin-foto) { flex: 1; min-width: 0; }
+.finales { margin-bottom: 18px; color: var(--casa); } .finales .icono:first-child { color: inherit; }
+blockquote { margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--suave); }
+.marcador { display: grid; justify-items: center; gap: 4px; padding: 10px 0 24px; text-align: center; font: 750 24px/1.1 var(--titulos); } .marcador .icono { color: var(--casa); } .marcador strong { display: block; font-size: 88px; line-height: .95; font-weight: 800; color: var(--casa); } .marcador .tenue { font: 400 16px/1.4 var(--texto); }
+.historias { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.historia { display: flex; gap: 14px; padding: 12px; border-radius: 24px; background: var(--carta); } .historia > img, .historia > .sin-foto { width: 104px; height: 124px; object-fit: cover; border-radius: 16px; } .historia h2 { font-size: 22px; } .historia > div { display: grid; gap: 4px; align-content: start; min-width: 0; }
+
 /* Formularios */
 .formulario { display: grid; gap: 16px; max-width: 480px; margin: 8px auto 0; }
 .campo { display: grid; gap: 6px; min-width: 0; }
@@ -135,8 +166,7 @@ label:has(:focus-visible) { outline: 3px solid var(--prim); outline-offset: 2px;
 .paletas label { padding: 8px 10px; }
 .paletas i { width: 30px; height: 30px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px var(--carta); }
 .subir { position: relative; min-height: 190px; display: grid; place-items: center; align-content: center; gap: 8px; border-radius: 22px; border: 2px dashed var(--borde); background: var(--carta); color: var(--prim); font-weight: 700; overflow: hidden; }
-.subir img { width: 100%; height: 230px; object-fit: cover; }
-.subir:has(img) { padding-bottom: 10px; }
+.subir.baja { min-height: 84px; }
 .interruptor { min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 20px; background: var(--carta); font-weight: 700; }
 .interruptor input { width: 26px; height: 26px; accent-color: var(--prim); }
 .pasos { appearance: none; display: block; width: 100%; max-width: 480px; height: 8px; margin: 2px auto 18px; border: 0; border-radius: 4px; background: var(--suave); overflow: hidden; }
@@ -205,6 +235,7 @@ label:has(:focus-visible) { outline: 3px solid var(--prim); outline-offset: 2px;
   .elegir select { height: 48px; padding: 0 14px; border-radius: 24px; border: 2px solid var(--borde); background: var(--carta); }
   .doble { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 24px; align-items: start; }
   .doble .mapa-grande { position: sticky; top: 88px; height: calc(100dvh - 112px); border-radius: 26px; overflow: hidden; }
+  .historias, .cabecera ~ .rejilla { max-width: 1000px; margin-left: auto; margin-right: auto; }
   .cabecera, .cartel { max-width: 1000px; margin-left: auto; margin-right: auto; } .cabecera { padding-left: 0; padding-right: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

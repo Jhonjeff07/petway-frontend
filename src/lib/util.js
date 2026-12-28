@@ -5,7 +5,8 @@ export const iconoTipo = (tipo = '') => (/perr/i.test(tipo) ? 'perro' : /gat/i.t
 
 export const hace = (fecha) => {
   const min = Math.max(0, (Date.now() - new Date(fecha)) / 60000);
-  if (min < 60) return 'hace un momento';
+  if (min < 5) return 'hace un momento';
+  if (min < 60) return `hace ${Math.floor(min)} min`;
   if (min < 1440) return `hace ${Math.floor(min / 60)} h`;
   const d = Math.floor(min / 1440);
   return d === 1 ? 'ayer' : d < 30 ? `hace ${d} días` : new Date(fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });

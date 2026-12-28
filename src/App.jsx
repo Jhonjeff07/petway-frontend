@@ -76,7 +76,7 @@ export default function App() {
   }), [usuario, avisar, refrescar, tema, poner, navegar]);
 
   const privada = (el) => (usuario ? el : <Navigate to="/login" replace state={{ volver: lugar.pathname }} />);
-  const conBarra = ['/', '/buscar', '/perfil'].includes(lugar.pathname);
+  const conBarra = ['/', '/buscar', '/perfil', '/conoce'].includes(lugar.pathname);
 
   return (
     <Contexto.Provider value={app}>
@@ -111,6 +111,7 @@ export default function App() {
             <Route path="/placas/:id/editar" element={privada(<PlacaForma />)} />
             <Route path="/p/:codigo" element={<PlacaPublica />} />
             <Route path="/conoce" element={<Conoce />} />
+            <Route path="/acerca" element={<Navigate to="/conoce" replace />} />
             <Route path="*" element={<NoExiste />} />
           </Routes>
         </Suspense>

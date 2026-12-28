@@ -247,7 +247,7 @@ label:has(:focus-visible) { outline: 3px solid var(--prim); outline-offset: 2px;
   .barra a { flex: none; max-width: none; white-space: nowrap; min-height: 48px; display: flex; gap: 8px; padding: 0 18px; border-radius: 24px; font-size: 16px; }
   .barra .barra-marca { display: flex; align-items: center; padding: 0; color: var(--tinta); gap: 8px; margin-right: auto; font: 800 24px var(--titulos); letter-spacing: -.03em; }
   main.con-barra { padding-top: 72px; } main.con-barra + .pie { padding-bottom: 22px; } main:has(.en-mapa) { padding-top: 0 !important; }
-  .titular .marca { display: none; } .notas { bottom: 24px; }
+  .titular .marca, .conoce > header { display: none; } .conoce { padding-top: 24px; } .notas { bottom: 24px; }
 }
 @media (min-width: 640px) {
   .con-texto { width: auto; display: flex; align-items: center; gap: 8px; padding: 0 18px; border-radius: 24px; font-weight: 700; }

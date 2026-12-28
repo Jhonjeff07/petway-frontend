@@ -11,7 +11,7 @@ export default function Registro() {
   const pon = (k) => ({ value: f[k], onChange: (e) => setF({ ...f, [k]: e.target.value }), required: true });
   const enviar = async (e) => {
     e.preventDefault(); setError(''); setOcupado(true);
-    try { await api.registrar(f); navegar('/verificar-email', { replace: true, state: { email: f.email, volver: lugar.state?.volver } }); } catch (x) { setError(x.message); setOcupado(false); }
+    try { const r = await api.registrar(f); navegar('/verificar-email', { replace: true, state: { email: f.email, enviado: r.enviado, volver: lugar.state?.volver } }); } catch (x) { setError(x.message); setOcupado(false); }
   };
   return (
     <>

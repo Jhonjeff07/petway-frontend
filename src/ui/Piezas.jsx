@@ -13,6 +13,7 @@ export const Barra = () => {
     <NavLink to="/publicar"><Icono n="aviso" />Publicar</NavLink>
     {usuario && <NavLink className="solo-amplio" to="/mis-mascotas"><Icono n="lista" />Mis avisos</NavLink>}
     <NavLink className="solo-amplio" to="/premium"><Icono n="premium" />Premium</NavLink>
+    <NavLink className="solo-amplio" to="/conoce"><Icono n="otra" />Acerca de</NavLink>
     <NavLink to="/perfil"><Icono n="perfil" />Perfil</NavLink>
   </nav>;
 };
@@ -71,4 +72,7 @@ export const Opciones = ({ titulo, nombre, valor, alCambiar, opciones, clase = '
 
 export const Error = ({ children }) => (children ? <p className="error" role="alert">{children}</p> : null);
 
-export const Pie = () => <footer className="pie">© {new Date().getFullYear()} PetWay - Todos los derechos reservados</footer>;
+export const Pie = () => {
+  const { pathname } = useLocation();
+  return <footer className="pie">{['/', '/perfil'].includes(pathname) && <Link className="enlace" to="/conoce">Acerca de Petway</Link>}<p>© {new Date().getFullYear()} PetWay - Todos los derechos reservados</p></footer>;
+};

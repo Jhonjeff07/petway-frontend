@@ -19,7 +19,7 @@ const pedir = async (metodo, ruta, cuerpo) => {
   }
   const datos = await r.json().catch(() => null);
   if (r.ok) return datos;
-  if (r.status === 401) alVencer();
+  if (r.status === 401 && token === leer('token')) alVencer(); // una respuesta tardía de la sesión anterior no cierra la nueva
   throw Object.assign(new Error(datos?.msg || 'Algo falló. Intenta de nuevo'), { estado: r.status, datos });
 };
 const get = (r) => pedir('GET', r), post = (r, c) => pedir('POST', r, c);

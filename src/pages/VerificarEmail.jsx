@@ -15,7 +15,7 @@ export default function VerificarEmail() {
     <>
       <Cabecera titulo="Confirma tu correo" hasta="/login" />
       <form className="formulario" onSubmit={enviar}>
-        {lugar.state?.email ? <p>Enviamos un código a <strong>{email}</strong>. Mira también en spam.</p> : <Campo nombre="Correo" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
+        {lugar.state?.enviado === false ? <Error>Tu cuenta quedó creada, pero el correo no salió. En un minuto toca «Enviar otro código».</Error> : lugar.state?.email ? <p>Enviamos un código a <strong>{email}</strong>. Mira también en spam.</p> : <Campo nombre="Correo" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
         <Campo nombre="Código de 6 números" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
         <Error>{error}</Error>
         <button className="boton" disabled={ocupado}>Confirmar</button>

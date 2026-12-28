@@ -25,7 +25,7 @@ export default function Conoce() {
 
   return (
     <div className="conoce">
-      <header><Link className="marca" to="/" aria-label="Petway, ir al inicio"><Logo t={36} />Petway</Link>{!usuario && <Link className="enlace" to="/login">Entrar</Link>}</header>
+      <header><Link className="marca" to="/" aria-label="Petway, ir al inicio"><Logo t={36} />Petway</Link></header>
 
       <section className="gancho">
         <div><h1>Que todo tu barrio te ayude a encontrar tu mascota</h1><p>Publica su foto, marca el mapa y recibe pistas.</p></div>
@@ -33,7 +33,9 @@ export default function Conoce() {
           : <form onSubmit={(e) => { e.preventDefault(); navegar('/registro', { state: { ...f, volver: '/publicar' } }); }}>
             <Campo nombre="Nombre" autoComplete="name" maxLength={50} {...pon('nombre')} />
             <Campo nombre="Correo" type="email" autoComplete="email" {...pon('email')} />
-            <button className="boton">Publicar gratis</button>
+            <button className="boton">Crear cuenta gratis</button>
+            <Link className="boton suave" to="/login" state={{ volver: '/' }}>Ya tengo cuenta</Link>
+            <Link className="enlace" to="/">Explorar sin cuenta</Link>
           </form>}
       </section>
 

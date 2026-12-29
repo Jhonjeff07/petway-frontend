@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useApp } from '../lib/contexto';
 import { Cabecera, Campo, Error } from '../ui/Piezas';
+import { Clave } from '../ui/Clave';
 
 export default function Entrar() {
   const { usuario, iniciar } = useApp(), navegar = useNavigate(), lugar = useLocation();
@@ -22,7 +23,7 @@ export default function Entrar() {
       <Cabecera titulo="Entrar" />
       <form className="formulario" onSubmit={enviar}>
         <Campo nombre="Correo" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Campo nombre="Contraseña" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Clave autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <Error>{error}</Error>
         <button className="boton" disabled={ocupado}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
         <Link className="boton suave" to="/registro" state={{ volver }}>Crear cuenta</Link>

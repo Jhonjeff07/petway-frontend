@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useApp } from '../lib/contexto';
 import { Cabecera, Campo, Error } from '../ui/Piezas';
+import { ClaveNueva } from '../ui/Clave';
 
 // Correo, pregunta y contraseña nueva en una sola pantalla, paso a paso.
 export default function Recuperar() {
@@ -27,10 +28,7 @@ export default function Recuperar() {
       <form className="formulario" onSubmit={enviar}>
         {paso === 0 && <Campo nombre="Correo de tu cuenta" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
         {paso === 1 && <Campo nombre={pregunta} autoComplete="off" required value={respuesta} onChange={(e) => setRespuesta(e.target.value)} />}
-        {paso === 2 && <>
-          <Campo nombre="Contraseña nueva" type="password" autoComplete="new-password" minLength={8} maxLength={72} ayuda="Mínimo 8 caracteres" required value={clave} onChange={(e) => setClave(e.target.value)} />
-          <Campo nombre="Repítela" type="password" autoComplete="new-password" minLength={8} required value={otra} onChange={(e) => setOtra(e.target.value)} />
-        </>}
+        {paso === 2 && <ClaveNueva nombre="Contraseña nueva" valor={clave} otra={otra} alCambiar={setClave} alRepetir={setOtra} propios={[email]} />}
         <Error>{error}</Error>
         <button className="boton" disabled={ocupado}>{paso === 2 ? 'Cambiar contraseña' : 'Seguir'}</button>
       </form>

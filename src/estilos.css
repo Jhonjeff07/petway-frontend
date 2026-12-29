@@ -168,6 +168,12 @@ blockquote { margin: 0; padding: 12px 16px; border-radius: 16px; background: var
 .campo textarea { resize: vertical; }
 .campo :is(input, select, textarea):focus { outline: 0; border-color: var(--prim); box-shadow: 0 0 0 1px var(--prim); }
 .campo small { color: var(--tinta2); }
+.campo small b { color: var(--tinta); } .campo small .si { color: var(--casa); } .campo small .no { color: var(--perdida); }
+.con-ver { position: relative; } .con-ver input { padding-right: 100px; }
+.con-ver button { position: absolute; inset: 2px 2px 2px auto; min-width: 92px; min-height: 48px; border-radius: 14px; color: var(--prim); font-weight: 700; }
+.campo input::-ms-reveal { display: none; }
+.nivel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 2px 0 6px; } .nivel i { height: 6px; border-radius: 3px; background: var(--borde); opacity: .45; }
+.nivel.n1 i:first-child { background: var(--perdida); opacity: 1; } .nivel.n2 i:nth-child(-n+2) { background: var(--acento); opacity: 1; } .nivel.n3 i { background: var(--casa); opacity: 1; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .opciones { border: 0; padding: 0; min-width: 0; }
 .opciones legend { padding: 0 0 8px; }
